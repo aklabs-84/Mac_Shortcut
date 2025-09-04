@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mac 키보드 단축키 가이드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Noto Sans KR', sans-serif; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    .keycap { background:#f3f4f6; border-radius:12px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.06); border:1px solid #e5e7eb; padding:.5rem .6rem; text-align:center; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .keycap.pressed { background:#2563eb; color:#fff; box-shadow: inset 0 2px 0 rgba(0,0,0,.2); border-color:#1d4ed8; transform: translateY(1px); }
+    .chip { padding: .375rem .75rem; border-radius: 9999px; border: 1px solid #e5e7eb; font-size: .875rem; }
+    .keycap.press-anim { animation: pressDown .35s ease; }
+    @keyframes pressDown { 0%{ transform: translateY(0); } 45%{ transform: translateY(3px); } 100%{ transform: translateY(1px); } }
+  </style>
+</head>
+<body class="min-h-screen text-gray-900" style="background:#EBF4F5;background:linear-gradient(90deg, rgba(235, 244, 245, 1) 7%, rgba(234, 243, 245, 1) 9%, rgba(159, 191, 240, 1) 100%);">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-white/80 backdrop-blur border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-gray-900 text-white grid place-items-center">⌘</div>
+        <h1 class="text-lg font-extrabold tracking-tight">Mac 키보드 단축키 가이드</h1>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-xs text-gray-500">
+        <span>게시일: 2025-01-27 · 출처: Apple 지원 문서 요약</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-4 py-6 grid md:grid-cols-[320px,1fr] gap-6">
+    <!-- Sidebar: Filters -->
+    <aside class="space-y-4">
+      <div class="p-4 rounded-2xl bg-white border border-gray-200">
+        <label for="searchBox" class="text-xs text-gray-500">검색</label>
+        <input id="searchBox" type="text" placeholder="예: 스크린샷, 복사, Spotlight" class="w-full mt-1 px-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-gray-200">
+        <p class="text-xs text-gray-500 mb-2">카테고리</p>
+        <div id="categoryChips" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-gray-200">
+        <p class="text-xs text-gray-500 mb-2">앱별 보기</p>
+        <select id="appFilter" class="w-full px-3 py-2 border rounded-xl">
+          <option value="">전체</option>
+          <option>Finder</option>
+          <option>Safari</option>
+          <option>Pages</option>
+          <option>Numbers</option>
+          <option>Keynote</option>
+          <option>Mail</option>
+          <option>미리보기</option>
+          <option>터미널</option>
+          <option>Spotlight</option>
+          <option>Music</option>
+        </select>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-gray-200">
+        <p class="text-xs text-gray-500 mb-2">보조키 기호</p>
+        <ul class="text-sm leading-7">
+          <li><span class="kbd font-bold">fn</span> / 🌐 지구본</li>
+          <li><span class="kbd font-bold">⌃</span> Control</li>
+          <li><span class="kbd font-bold">⌥</span> Option(Alt)</li>
+          <li><span class="kbd font-bold">⇧</span> Shift</li>
+          <li><span class="kbd font-bold">⌘</span> Command</li>
+        </ul>
+        <p class="text-xs text-gray-500 mt-2">팁: 기능 키(F1–F12)를 사용하려면 보통 <span class="kbd">fn</span>을 함께 누릅니다.</p>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <section>
+      <div class="p-4 md:p-5 rounded-2xl bg-white border border-gray-200 flex items-start justify-between">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold">단축키 목록</h2>
+          <p class="text-sm text-gray-600 mt-1">카드를 클릭하면 전체 키보드 팝업으로 키 눌림 상태와 설명을 볼 수 있어요.</p>
+        </div>
+        <button id="resetBtn" class="px-3 py-2 rounded-xl text-sm border hover:bg-gray-50">필터 초기화</button>
+      </div>
+
+      <div id="listWrap" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: Full Keyboard Preview -->
+  <div id="modal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/50" id="modalBackdrop" aria-hidden="true"></div>
+    <div role="dialog" aria-modal="true" class="relative w-[min(92vw,1100px)] mx-auto mt-10 mb-10 bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+      <div class="p-5 border-b flex items-start justify-between">
+        <div>
+          <h3 id="detailTitle" class="text-xl font-extrabold"></h3>
+          <p id="detailMeta" class="text-xs text-gray-500 mt-1"></p>
+        </div>
+        <button id="closeModal" class="px-3 py-1.5 text-sm rounded-lg border hover:bg-gray-50">닫기(Esc)</button>
+      </div>
+      <div id="modalGrid" class="p-5 grid lg:grid-cols-[1fr,320px] gap-6 overflow-hidden">
+        <div>
+          <div class="rounded-2xl border bg-gray-50 p-4 w-full overflow-hidden">
+            <div class="text-xs text-gray-500 mb-2 hidden md:block">키보드 미리보기</div>
+            <div id="keyboardContainer" class="relative overflow-hidden w-full max-w-full hidden md:block">
+              <div id="keyboard" class="space-y-2 select-none absolute top-0 left-0" aria-label="Mac 키보드"></div>
+            </div>
+            <div id="kbdBelow" class="mt-4 pt-3 text-base md:text-lg leading-relaxed text-gray-800"></div>
+          </div>
+        </div>
+        <div id="rightPane">
+          <div class="flex items-center gap-3">
+            <code id="detailKeys" class="kbd text-base bg-gray-100 px-2.5 py-1.5 rounded-lg border"></code>
+            <button id="copyKeys" class="text-xs px-2.5 py-1.5 rounded-lg border hover:bg-gray-50">키 조합 복사</button>
+          </div>
+          <p id="detailDesc" class="mt-4 text-gray-800"></p>
+          <div id="detailNotes" class="mt-3 text-xs text-gray-500"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-10 text-center text-xs text-gray-500">
+    © AKLABS · 학습용 요약 가이드 (원문: Apple 지원) · v1.3.2
+  </footer>
+
+  <script type="module">
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+    // --- Data ---------------------------------------------------------------
+    const DATA = [
+      // 공통(자주 쓰는)
+      { id:'cut', title:'잘라내기', keys:'⌘ + X', desc:'선택 항목을 잘라내어 클립보드에 저장.', category:'공통', app:'', notes:'' },
+      { id:'copy', title:'복사', keys:'⌘ + C', desc:'선택 항목을 클립보드에 복사. Finder 파일에도 적용.', category:'공통', app:'', notes:'' },
+      { id:'paste', title:'붙여넣기', keys:'⌘ + V', desc:'클립보드 내용을 현재 위치에 붙여넣기. Finder 파일 이동에도 사용.', category:'공통', app:'', notes:'' },
+      { id:'undo', title:'실행 취소', keys:'⌘ + Z', desc:'이전 명령을 취소.', category:'공통', app:'', notes:'' },
+      { id:'redo', title:'다시 실행', keys:'⌘ + ⇧ + Z', desc:'취소한 명령을 복구.', category:'공통', app:'', notes:'' },
+      { id:'save', title:'저장', keys:'⌘ + S', desc:'현재 문서 저장.', category:'공통', app:'', notes:'' },
+      { id:'selectAll', title:'전체 선택', keys:'⌘ + A', desc:'모든 항목 선택.', category:'공통', app:'', notes:'' },
+      { id:'find', title:'찾기', keys:'⌘ + F', desc:'문서 내 검색 또는 찾기 창 열기.', category:'공통', app:'', notes:'' },
+      { id:'findNext', title:'다시 찾기', keys:'⌘ + G', desc:'이전 검색어의 다음 위치 찾기(이전: ⇧ + ⌘ + G).', category:'공통', app:'', notes:'' },
+      { id:'hideApp', title:'앱 가리기', keys:'⌘ + H', desc:'전면 앱 창 가리기(다른 앱만 남기기: ⌥ + ⌘ + H).', category:'공통', app:'', notes:'' },
+      { id:'minimize', title:'윈도우 최소화', keys:'⌘ + M', desc:'현재 윈도우를 Dock으로 최소화.', category:'공통', app:'', notes:'' },
+      { id:'open', title:'열기', keys:'⌘ + O', desc:'선택 항목 열기 또는 파일 열기 대화상자.', category:'공통', app:'', notes:'' },
+      { id:'print', title:'프린트', keys:'⌘ + P', desc:'프린트 대화상자 열기.', category:'공통', app:'', notes:'' },
+      { id:'newTab', title:'새 탭', keys:'⌘ + T', desc:'새 탭 열기.', category:'공통', app:'', notes:'' },
+      { id:'closeWindow', title:'윈도우 닫기', keys:'⌘ + W', desc:'전면 윈도우 닫기(모두 닫기: ⌥ + ⌘ + W).', category:'공통', app:'', notes:'' },
+      { id:'forceQuit', title:'강제 종료', keys:'⌥ + ⌘ + Esc', desc:'앱 강제 종료 창 열기.', category:'공통', app:'', notes:'' },
+      { id:'spotlight', title:'Spotlight', keys:'⌘ + Space', desc:'Spotlight 검색 표시/숨기기.', category:'공통', app:'Spotlight', notes:'입력 소스 전환과 충돌 시 단축키를 조정해야 할 수 있음.' },
+      { id:'emoji', title:'이모티콘·기호', keys:'⌃ + ⌘ + Space / fn + E', desc:'문자 뷰어 표시.', category:'공통', app:'', notes:'' },
+      { id:'fullscreen', title:'전체 화면', keys:'⌃ + ⌘ + F', desc:'앱이 지원하면 전체 화면 토글.', category:'공통', app:'', notes:'' },
+      { id:'quicklook', title:'훑어보기', keys:'Space', desc:'선택 항목 미리보기.', category:'공통', app:'Finder', notes:'' },
+      { id:'appSwitch', title:'앱 전환', keys:'⌘ + Tab', desc:'열려 있는 앱 사이 전환.', category:'공통', app:'', notes:'' },
+      { id:'windowSwitch', title:'앱 내 윈도우 전환', keys:'⌘ + `', desc:'현재 앱의 윈도우들 전환.', category:'공통', app:'', notes:'' },
+      { id:'screenshotTool', title:'스크린샷·녹화', keys:'⇧ + ⌘ + 5', desc:'도구 막대로 캡처/녹화.', category:'공통', app:'', notes:'⇧+⌘+3(전체), ⇧+⌘+4(영역)도 가능.' },
+      { id:'prefs', title:'환경설정', keys:'⌘ + ,', desc:'전면 앱의 설정 열기.', category:'공통', app:'', notes:'' },
+
+      // 전원/로그아웃
+      { id:'lock', title:'즉시 잠금', keys:'⌃ + ⌘ + Q', desc:'화면 잠금.', category:'전원/로그아웃', app:'', notes:'' },
+      { id:'logout', title:'로그아웃', keys:'⇧ + ⌘ + Q', desc:'로그아웃(확인 창 표시).', category:'전원/로그아웃', app:'', notes:'옵션 없이 바로 로그아웃: ⌥ + ⇧ + ⌘ + Q' },
+      { id:'sleep', title:'잠자기', keys:'⌥ + ⌘ + 전원', desc:'Mac 잠자기.', category:'전원/로그아웃', app:'', notes:'일부 모델은 미디어 추출 키와 조합.' },
+      { id:'displaySleep', title:'디스플레이 잠자기', keys:'⌃ + ⇧ + 전원', desc:'디스플레이만 잠자기.', category:'전원/로그아웃', app:'', notes:'' },
+
+      // Finder/시스템
+      { id:'dup', title:'파일 복제', keys:'⌘ + D', desc:'선택 파일 복제.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'eject', title:'디스크 추출', keys:'⌘ + E', desc:'디스크/볼륨 추출.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'findInFinder', title:'Finder 검색', keys:'⌘ + F', desc:'Finder에서 Spotlight 검색.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'getInfo', title:'정보 가져오기', keys:'⌘ + I', desc:'선택 항목 정보 창.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'refresh', title:'새로 고침/원본 보기', keys:'⌘ + R', desc:'앱에 따라 새로고침/원본 이동/업데이트 확인.', category:'Finder/시스템', app:'Finder, Safari 등', notes:'' },
+      { id:'newFolder', title:'새 폴더', keys:'⇧ + ⌘ + N', desc:'빈 폴더 생성.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'recent', title:'최근 항목', keys:'⇧ + ⌘ + F', desc:'최근 보기 열기.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'goToFolder', title:'폴더로 이동', keys:'⇧ + ⌘ + G', desc:'경로 입력 이동.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'downloads', title:'다운로드 열기', keys:'⌥ + ⌘ + L', desc:'다운로드 폴더.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'trash', title:'휴지통으로 이동', keys:'⌘ + Delete', desc:'선택 항목을 휴지통으로.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'emptyTrash', title:'휴지통 비우기', keys:'⇧ + ⌘ + Delete', desc:'휴지통 비우기(확인 없이: ⌥ + ⇧ + ⌘ + Delete).', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'viewIcons', title:'아이콘 보기', keys:'⌘ + 1', desc:'아이콘 뷰.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'viewList', title:'목록 보기', keys:'⌘ + 2', desc:'리스트 뷰.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'viewColumns', title:'계층 보기', keys:'⌘ + 3', desc:'열(컬럼) 뷰.', category:'Finder/시스템', app:'Finder', notes:'' },
+      { id:'viewGallery', title:'갤러리 보기', keys:'⌘ + 4', desc:'갤러리 뷰.', category:'Finder/시스템', app:'Finder', notes:'' },
+
+      // 텍스트 편집
+      { id:'bold', title:'볼드', keys:'⌘ + B', desc:'굵게 토글.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'italic', title:'이탤릭', keys:'⌘ + I', desc:'기울임 토글.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'underline', title:'밑줄', keys:'⌘ + U', desc:'밑줄 토글.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'link', title:'링크 추가', keys:'⌘ + K', desc:'하이퍼링크 추가.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'spellWin', title:'맞춤법·문법 창', keys:'⇧ + ⌘ + :', desc:'맞춤법/문법 윈도우.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'findSpelling', title:'맞춤법 찾기', keys:'⌘ + ;', desc:'오탈자 찾기.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'deleteWordLeft', title:'왼쪽 단어 삭제', keys:'⌥ + Delete', desc:'커서 왼쪽 단어 삭제.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'cursorBeginLine', title:'줄 맨 앞으로', keys:'⌘ + ←', desc:'커서를 줄 시작으로.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'cursorEndLine', title:'줄 맨 뒤로', keys:'⌘ + →', desc:'커서를 줄 끝으로.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'cursorDocTop', title:'문서 맨 위', keys:'⌘ + ↑', desc:'커서를 문서 시작으로.', category:'텍스트 편집', app:'', notes:'' },
+      { id:'cursorDocBottom', title:'문서 맨 아래', keys:'⌘ + ↓', desc:'커서를 문서 끝으로.', category:'텍스트 편집', app:'', notes:'' },
+
+      // 손쉬운 사용
+      { id:'invertColors', title:'색상 반전', keys:'⌃ + ⌥ + ⌘ + 8', desc:'색상 반전 토글.', category:'손쉬운 사용', app:'', notes:'시스템 설정 > 키보드 > 단축키에서 활성화 필요.' },
+      { id:'increaseContrast', title:'대비 증가', keys:'⌃ + ⌥ + ⌘ + .', desc:'화면 대비 높이기.', category:'손쉬운 사용', app:'', notes:'설정에서 활성화 후 사용.' },
+      { id:'decreaseContrast', title:'대비 감소', keys:'⌃ + ⌥ + ⌘ + ,', desc:'화면 대비 낮추기.', category:'손쉬운 사용', app:'', notes:'설정에서 활성화 후 사용.' },
+
+      // 앱별(샘플)
+      { id:'safariRefresh', title:'새로고침', keys:'⌘ + R', desc:'페이지 새로 고침.', category:'앱별', app:'Safari', notes:'' },
+      { id:'safariNewTab', title:'새 탭', keys:'⌘ + T', desc:'새 탭 열기.', category:'앱별', app:'Safari', notes:'' },
+      { id:'finderAirDrop', title:'AirDrop', keys:'⇧ + ⌘ + R', desc:'AirDrop 창 열기.', category:'앱별', app:'Finder', notes:'' },
+      { id:'previewExport', title:'내보내기', keys:'⇧ + ⌘ + S', desc:'별도 저장/복제.', category:'앱별', app:'미리보기', notes:'' },
+      { id:'terminalNew', title:'새 윈도우', keys:'⌘ + N', desc:'새 터미널 윈도우.', category:'앱별', app:'터미널', notes:'' }
+    ];
+
+    const CATEGORIES = ['공통','전원/로그아웃','Finder/시스템','텍스트 편집','손쉬운 사용','앱별'];
+
+    // --- State --------------------------------------------------------------
+    const State = { q:'', category:new Set(), app:'', modalOpen:false };
+
+    // observers & timers
+    let kbObserver = null;           // ResizeObserver 인스턴스
+    let isFitting = false;           // fitKeyboard 재진입 방지
+
+    // --- UI: category chips -------------------------------------------------
+    const renderCategoryChips = () => {
+      const wrap = $('#categoryChips');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1.5 rounded-full border text-sm';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          if (State.category.has(cat)) State.category.delete(cat); else State.category.add(cat);
+          btn.classList.toggle('bg-gray-900');
+          btn.classList.toggle('text-white');
+          btn.classList.toggle('border-gray-900');
+          renderList();
+        });
+        wrap.appendChild(btn);
+      });
+    };
+
+    // --- Filter + List ------------------------------------------------------
+    const match = (s, q) => s.toLowerCase().includes(q.toLowerCase());
+
+    const filtered = () => {
+      return DATA.filter(item => {
+        const q = State.q.trim();
+        if (q && !(match(item.title, q) || match(item.keys, q) || match(item.desc, q) || match(item.app, q))) return false;
+        if (State.category.size && !State.category.has(item.category)) return false;
+        if (State.app && item.app.toLowerCase() !== State.app.toLowerCase()) return false;
+        return true;
+      });
+    };
+
+    const renderList = () => {
+      const list = $('#listWrap');
+      list.innerHTML = '';
+      const items = filtered();
+      if (!items.length) {
+        list.innerHTML = '<div class="col-span-full p-6 text-center text-gray-500 border rounded-2xl bg-white">검색 조건에 맞는 단축키가 없어요.</div>';
+        return;
+      }
+      items.forEach(s => {
+        const card = document.createElement('button');
+        card.className = 'text-left p-4 rounded-2xl bg-white border border-gray-200 hover:shadow focus:outline-none focus:ring-2 focus:ring-blue-300';
+        card.innerHTML = `
+          <div class="text-xs text-gray-500">${s.category}${s.app? ' · ' + s.app : ''}</div>
+          <h3 class="mt-0.5 font-bold">${s.title}</h3>
+          <p class="mt-1 kbd bg-gray-100 inline-block px-2 py-1 rounded">${s.keys}</p>
+          <p class="mt-2 text-sm text-gray-600 line-clamp-2">${s.desc}</p>
+        `;
+        card.addEventListener('click', () => openModalWithShortcut(s));
+        list.appendChild(card);
+      });
+    };
+
+    // --- Keyboard layout for modal -----------------------------------------
+    const KEY_ROWS = [
+      [ {t:'Escape',l:'esc',w:64}, {t:'F1',l:'F1'}, {t:'F2',l:'F2'}, {t:'F3',l:'F3'}, {t:'F4',l:'F4'}, {t:'F5',l:'F5'}, {t:'F6',l:'F6'}, {t:'F7',l:'F7'}, {t:'F8',l:'F8'}, {t:'F9',l:'F9'}, {t:'F10',l:'F10'}, {t:'F11',l:'F11'}, {t:'F12',l:'F12'} ],
+      [ {t:'Backquote',l:'`'}, {t:'1',l:'1'}, {t:'2',l:'2'}, {t:'3',l:'3'}, {t:'4',l:'4'}, {t:'5',l:'5'}, {t:'6',l:'6'}, {t:'7',l:'7'}, {t:'8',l:'8'}, {t:'9',l:'9'}, {t:'0',l:'0'}, {t:'Minus',l:'-'}, {t:'Equal',l:'='}, {t:'Backspace',l:'delete',w:88} ],
+      [ {t:'Tab',l:'tab',w:84}, {t:'Q',l:'Q'}, {t:'W',l:'W'}, {t:'E',l:'E'}, {t:'R',l:'R'}, {t:'T',l:'T'}, {t:'Y',l:'Y'}, {t:'U',l:'U'}, {t:'I',l:'I'}, {t:'O',l:'O'}, {t:'P',l:'P'}, {t:'BracketLeft',l:'['}, {t:'BracketRight',l:']'}, {t:'Backslash',l:'\\',w:84} ],
+      [ {t:'CapsLock',l:'caps',w:96}, {t:'A',l:'A'}, {t:'S',l:'S'}, {t:'D',l:'D'}, {t:'F',l:'F'}, {t:'G',l:'G'}, {t:'H',l:'H'}, {t:'J',l:'J'}, {t:'K',l:'K'}, {t:'L',l:'L'}, {t:'Semicolon',l:';'}, {t:'Quote',l:"'"}, {t:'Enter',l:'return',w:116} ],
+      [ {t:'Shift',l:'shift',w:128}, {t:'Z',l:'Z'}, {t:'X',l:'X'}, {t:'C',l:'C'}, {t:'V',l:'V'}, {t:'B',l:'B'}, {t:'N',l:'N'}, {t:'M',l:'M'}, {t:'Comma',l:','}, {t:'Period',l:'.'}, {t:'Slash',l:'/'}, {t:'ShiftRight',l:'shift',w:128}, {t:'ArrowUp',l:'▲',w:56} ],
+      [ {t:'Control',l:'⌃',w:72}, {t:'Alt',l:'⌥',w:72}, {t:'Meta',l:'⌘',w:72}, {t:'Space',l:'space',w:360}, {t:'MetaRight',l:'⌘',w:72}, {t:'AltRight',l:'⌥',w:72}, {t:'ArrowLeft',l:'◀',w:56}, {t:'ArrowDown',l:'▼',w:56}, {t:'ArrowRight',l:'▶',w:56} ]
+    ];
+
+    const renderKeyboard = () => {
+      const root = $('#keyboard');
+      root.innerHTML = '';
+      KEY_ROWS.forEach((row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'flex gap-2';
+        row.forEach(k => {
+          const key = document.createElement('div');
+          key.className = `keycap k-${k.t}`;
+          key.style.width = (k.w? k.w : 48) + 'px';
+          key.textContent = k.l;
+          rowEl.appendChild(key);
+        });
+        root.appendChild(rowEl);
+      });
+    };
+
+    // --- Layout helpers -----------------------------------------------------
+    const fitKeyboard = () => {
+      if (isFitting) return;        // 재진입 방지
+      isFitting = true;
+      const container = $('#keyboardContainer');
+      const kb = $('#keyboard');
+      if (!container || !kb) { isFitting = false; return; }
+      // reset scale first
+      kb.style.transform = 'scale(1)';
+      kb.style.transformOrigin = 'top left';
+      const rect = container.getBoundingClientRect();
+      const containerW = rect.width || 0;
+      if (containerW < 20) { // mobile: keyboard hidden
+        kb.style.transform = 'scale(1)';
+        container.style.height = '0px';
+        isFitting = false; return;
+      }
+      const contentW = kb.getBoundingClientRect().width || 1;
+      const scale = Math.min(1, (containerW - 2) / contentW);
+      kb.style.transform = `scale(${scale})`;
+      // adjust container height to avoid overflow cut-off
+      const contentH = kb.getBoundingClientRect().height || kb.offsetHeight;
+      container.style.height = (contentH * scale) + 'px';
+      isFitting = false;
+    };
+
+    const debounce = (fn, delay=80) => {
+      let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+    };
+    const debouncedFit = debounce(() => { if (State.modalOpen) requestAnimationFrame(fitKeyboard); }, 80);
+
+    const setPressedVisual = (token, pressed) => {
+      $$(`.k-${CSS.escape(token)}`, $('#keyboard')).forEach(el => el.classList.toggle('pressed', pressed));
+    };
+
+    // --- Press animation helpers -------------------------------------------
+    const clearPressAnimations = () => {
+      if (window.__pressTimers) window.__pressTimers.forEach(t => clearTimeout(t));
+      window.__pressTimers = [];
+    };
+
+    const animatePress = (tokens) => {
+      clearPressAnimations();
+      // reset visuals
+      $$('.keycap', $('#keyboard')).forEach(k => k.classList.remove('pressed','press-anim'));
+      // simple sequential press
+      tokens.forEach((t, idx) => {
+        const els = $$(`.k-${CSS.escape(t)}`, $('#keyboard'));
+        const timer = setTimeout(() => {
+          els.forEach(el => {
+            el.classList.add('pressed','press-anim');
+            setTimeout(()=> el.classList.remove('press-anim'), 420);
+          });
+        }, idx * 120);
+        window.__pressTimers.push(timer);
+      });
+    };
+
+    // Parse keys string like "⌘ + ⇧ + 5" -> tokens [Meta, Shift, '5']
+    const SYMBOL_TO_TOKEN = new Map(Object.entries({
+      '⌘':'Meta','command':'Meta','cmd':'Meta',
+      '⌥':'Alt','option':'Alt','alt':'Alt',
+      '⌃':'Control','control':'Control','ctrl':'Control',
+      '⇧':'Shift','shift':'Shift',
+      'space':'Space','스페이스':'Space','spacebar':'Space','스페이스 바':'Space',
+      '←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown'
+    }));
+
+    const normalizeToken = (raw) => {
+      const r = raw.trim();
+      const lower = r.toLowerCase();
+      if (SYMBOL_TO_TOKEN.has(r)) return SYMBOL_TO_TOKEN.get(r);
+      if (SYMBOL_TO_TOKEN.has(lower)) return SYMBOL_TO_TOKEN.get(lower);
+      // single letter/number
+      if (/^[A-Z]$/i.test(r)) return r.toUpperCase();
+      if (/^[0-9]$/.test(r)) return r;
+      // named specials already match layout token names
+      const specialMap = { 'return':'Enter','enter':'Enter','tab':'Tab','delete':'Backspace','caps':'CapsLock','backtick':'Backquote','`':'Backquote','comma':'Comma',',':'Comma','period':'Period','.':'Period','slash':'Slash','/':'Slash','semicolon':'Semicolon',';':'Semicolon','quote':'Quote','\'':'Quote','minus':'Minus','-':'Minus','equal':'Equal','=':'Equal','esc':'Escape','escape':'Escape','[':'BracketLeft',']':'BracketRight','\\':'Backslash' };
+      if (specialMap[lower]) return specialMap[lower];
+      // pass-through
+      return r;
+    };
+
+    const parseKeys = (keys) => {
+      return keys.split('+').map(s => normalizeToken(s.replace(/\s+/g,' ').trim())).filter(Boolean);
+    };
+
+    // --- Modal logic --------------------------------------------------------
+    const openModalWithShortcut = (s) => {
+      $('#detailTitle').textContent = s.title;
+      $('#detailMeta').textContent = `${s.category}${s.app? ' · ' + s.app : ''}`;
+      const dk = $('#detailKeys'); if (dk) dk.textContent = s.keys;
+      const dd = $('#detailDesc'); if (dd) dd.textContent = s.desc;
+      const dn = $('#detailNotes'); if (dn) dn.textContent = s.notes || '';
+
+      renderKeyboard();
+      // clear previous pressed
+      $$('.keycap', $('#keyboard')).forEach(k => k.classList.remove('pressed'));
+      // highlight
+      const tokens = parseKeys(s.keys.replace(/\s*\/.*$/,'')); // if has alt form like "Space / fn + E" take first part
+      animatePress(tokens);
+
+      // 오른쪽 패널 숨김 + 그리드를 단일 컬럼으로
+      const gridEl = $('#modalGrid');
+      if (gridEl) { gridEl.classList.remove('lg:grid-cols-[1fr,320px]'); gridEl.classList.add('grid-cols-1'); }
+      const rp = $('#rightPane');
+      if (rp) rp.remove();
+      // 키 설명만 표시
+      $('#kbdBelow').textContent = s.desc;
+
+      $('#modal').classList.remove('hidden');
+      State.modalOpen = true;
+      requestAnimationFrame(()=>{ fitKeyboard(); requestAnimationFrame(fitKeyboard); });
+
+      // ResizeObserver: modal 전체 그리드를 관찰(컨테이너 높이 변경 루프 방지)
+      if (kbObserver) kbObserver.disconnect();
+      kbObserver = new ResizeObserver(() => debouncedFit());
+      const watchEl = $('#modalGrid');
+      if (watchEl) kbObserver.observe(watchEl);
+
+      // focus trap (simple): focus close button
+      $('#closeModal').focus();
+    };
+
+    const closeModal = () => {
+      $('#modal').classList.add('hidden');
+      State.modalOpen = false;
+      if (kbObserver) { kbObserver.disconnect(); kbObserver = null; }
+    };
+
+    // --- Events -------------------------------------------------------------
+    $('#searchBox').addEventListener('input', (e) => { State.q = e.target.value; renderList(); });
+    $('#appFilter').addEventListener('change', (e) => { State.app = e.target.value; renderList(); });
+    $('#resetBtn').addEventListener('click', () => {
+      State.q=''; State.category.clear(); State.app='';
+      $('#searchBox').value=''; $('#appFilter').value='';
+      renderCategoryChips(); // reset chip styles
+      renderList();
+    });
+
+    const copyBtn = $('#copyKeys');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('#detailKeys').textContent); copyToast('키 조합을 복사했어요!'); } catch { copyToast('복사에 실패했어요 :('); }
+    });
+
+    const copyToast = (msg) => {
+      const el = document.createElement('div');
+      el.className = 'fixed left-1/2 -translate-x-1/2 top-20 z-50 px-4 py-2 rounded-xl text-white font-bold shadow bg-gray-900';
+      el.textContent = msg; document.body.appendChild(el); setTimeout(()=>el.remove(), 900);
+    };
+
+    // Modal close interactions
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#modalBackdrop').addEventListener('click', closeModal);
+    window.addEventListener('keydown', (e) => { if (State.modalOpen && e.key === 'Escape') closeModal(); });
+    window.addEventListener('resize', debouncedFit);
+
+    // --- Simple tests (console) --------------------------------------------
+    const runTests = () => {
+      console.log('%c[Shortcut Guide] Running tests…','color:#2563eb');
+      console.assert(JSON.stringify(parseKeys('⌘ + X')) === JSON.stringify(['Meta','X']), 'Test1 ⌘+X parse fail');
+      console.assert(JSON.stringify(parseKeys('⇧ + ⌘ + N')) === JSON.stringify(['Shift','Meta','N']), 'Test2 ⇧+⌘+N parse fail');
+      console.assert(normalizeToken(',') === 'Comma', 'Token "," normalize fail');
+      console.assert(normalizeToken('`') === 'Backquote', 'Token "`" normalize fail');
+      console.assert(!JSON.stringify(KEY_ROWS).includes('$1'), 'Keyboard row contains stray "$1" token');
+      // after renderList, at least one card should be present
+      console.assert($('#listWrap').children.length > 0, 'List did not render items');
+    };
+
+    // Init
+    renderCategoryChips();
+    renderList();
+    runTests();
+  </script>
+</body>
+</html>
